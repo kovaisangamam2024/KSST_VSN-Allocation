@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>KSST Parayanam Allocation</title>
+
+<style>
+
+body{
+font-family: Arial;
+background:#f2f2f2;
+text-align:center;
+padding:20px;
+}
+
+.logo{
+width:120px;
+margin-bottom:10px;
+}
+
+textarea{
+width:90%;
+height:160px;
+padding:10px;
+margin-top:10px;
+}
+
+button{
+padding:10px 18px;
+margin:6px;
+border:none;
+border-radius:6px;
+font-size:15px;
+cursor:pointer;
+}
+
+.green{background:#4CAF50;color:white;}
+.red{background:#e74c3c;color:white;}
+.blue{background:#3498db;color:white;}
+
+#output{
+height:420px;
+background:#e9e9e9;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<img src="ksstlogo.png" class="logo">
+
+<h2>KSST Parayanam Allocation Tool</h2>
+
+<textarea id="names" placeholder="Enter Names (one per line)"></textarea>
+
+<br>
+
+<button class="red" onclick="clearNames()">Clear</button>
+<button class="green" onclick="allocate()">Allocate</button>
+<button class="green" onclick="randomize()">Alloc Randomly</button>
+<button class="green" onclick="copyAlloc()">Copy Allocations</button>
+
+<h3>Allocation</h3>
+
+<textarea id="output"></textarea>
+
+<script>
+
+function splitSection(title,start,total,names){
+
+let n = names.length
+let base = Math.floor(total/n)
+let extra = total % n
+
+let current = start
+let result=""
+
+for(let i=0;i<n;i++){
+
+let size = base
+
+if(i < extra) size++
+
+let end = current + size -1
+
+result += title+": "+current+"-"+end+"-["+size+"] ------ "+names[i]+"\n"
+
+current = end +1
+
+}
+
+return result
+
+}
+
+
+function allocate(){
+
+let names = document.getElementById("names")
+.value
+.split("\n")
+.filter(x=>x.trim()!="")
+
+if(names.length==0){
+alert("Enter names")
+return
+}
+
+let out=""
+
+out += "Starting Prayer\n\n"
+
+out += splitSection("Poorvangam",1,22,names)
+out += "\n"
+
+out += "Nyasa: ---------------- "+names[0]+"\n\n"
+
+out += splitSection("Dhyanam",1,8,names)
+out += "\n"
+
+out += splitSection("Shlokam",1,108,names)
+out += "\n"
+
+out += splitSection("Phalashruti",1,33,names)
+out += "\n"
+
+out += "Ending Prayer: "+names[names.length-1]
+
+document.getElementById("output").value = out
+
+}
+
+
+function clearNames(){
+document.getElementById("names").value=""
+document.getElementById("output").value=""
+}
+
+
+function randomize(){
+
+let names=document.getElementById("names").value
+.split("\n")
+.filter(x=>x.trim()!="")
+
+for(let i=names.length-1;i>0;i--){
+
+let j=Math.floor(Math.random()*(i+1))
+
+let temp=names[i]
+names[i]=names[j]
+names[j]=temp
+
+}
+
+document.getElementById("names").value=names.join("\n")
+
+}
+
+
+function copyAlloc(){
+
+let text=document.getElementById("output")
+
+text.select()
+
+document.execCommand("copy")
+
+alert("Allocation copied")
+
+}
+
+</script>
+
+</body>
+</html>
