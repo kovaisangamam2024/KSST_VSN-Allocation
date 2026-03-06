@@ -5,148 +5,168 @@
 
 <style>
 body{
-font-family:Arial;
-background:#f5f5f5;
-text-align:center;
-padding:30px;
+font-family: Arial;
+background:#f4f4f4;
+padding:20px;
 }
 
-h1{
+h2{
 color:#8b0000;
 }
 
-input{
-padding:10px;
+textarea{
+width:100%;
+height:120px;
 font-size:16px;
-width:300px;
-margin:10px;
 }
 
 button{
-padding:12px 20px;
-background:#8b0000;
+padding:10px 20px;
+margin-top:10px;
+background:#2e8b57;
 color:white;
 border:none;
+border-radius:6px;
 font-size:16px;
 cursor:pointer;
-border-radius:6px;
 }
 
 button:hover{
-background:#a80000;
+background:#1e6b45;
 }
 
-table{
-margin:auto;
-margin-top:30px;
-border-collapse:collapse;
+#result{
+margin-top:20px;
 background:white;
+padding:15px;
+border-radius:8px;
+white-space:pre-line;
 }
-
-th,td{
-padding:10px 15px;
-border:1px solid #ddd;
-}
-
-th{
-background:#8b0000;
-color:white;
-}
-
 </style>
+
 </head>
 
 <body>
 
-<h1>KSST Sloka Allocation Tool</h1>
+<h2>KSST Sloka Allocation Tool</h2>
 
-<input id="names" placeholder="Enter names separated by comma">
+<p>Enter Names (one per line)</p>
+
+<textarea id="names"></textarea>
 
 <br>
 
-<button onclick="allocate()">Generate Allocation</button>
+<button onclick="allocate()">Allocate</button>
 
-<div id="output"></div>
+<div id="result"></div>
 
 <script>
 
-function splitRange(start,end,count){
+function splitRange(total, people){
 
-let total=end-start+1
-let base=Math.floor(total/count)
-let extra=total%count
+let base = Math.floor(total/people);
+let extra = total % people;
 
-let result=[]
-let current=start
+let ranges=[];
+let start=1;
 
-for(let i=0;i<count;i++){
+for(let i=0;i<people;i++){
 
-let size=base+(i<extra?1:0)
+let count = base + (i < extra ? 1:0);
 
-let s=current
-let e=current+size-1
+let end = start + count -1;
 
-if(s==e)
-result.push(s.toString())
-else
-result.push(s+"-"+e)
+ranges.push(start+"-"+end+"  ----  ");
 
-current=e+1
+start=end+1;
+
 }
 
-return result
+return ranges;
+
 }
 
-function slokaRange(start,end,count){
+function allocate(){
 
-let total=end-start+1
-let size=Math.ceil(total/count)
+let names=document.getElementById("names").value.trim().split("\n");
 
-let result=[]
-let current=start
+let people=names.length;
 
-for(let i=0;i<count;i++){
+let output="";
 
-let s=current
-let e=Math.min(current+size-1,end)
 
-result.push(s+"-"+e)
+// Poorvangam 22
 
-current=e+1
+let poorv=splitRange(22,people);
+
+for(let i=0;i<people;i++){
+
+output+="Poorvangam: "+poorv[i]+names[i]+"\n";
+
 }
 
-return result
+
+// Nyasa
+
+output+="\nNyasa:  ----  "+names[0]+"\n";
+
+
+// Dhyanam special
+
+if(people>=2){
+
+output+="\nDhyanam: 1-3  ----  "+names[0]+"\n";
+output+="Dhyanam: 4-8  ----  "+names[1]+"\n";
+
 }
 
-function dhyanamSplit(count){
 
-let result=[]
+// Main Sloka Allocation (Max 10 per person)
 
-if(count==1){
-result.push("1-8")
+let totalSloka = 108;
+let maxPerPerson = 10;
+
+let start = 1;
+let personIndex = 0;
+
+output += "\n";
+
+while(start <= totalSloka){
+
+let end = start + maxPerPerson - 1;
+
+if(end > totalSloka){
+end = totalSloka;
 }
 
-else if(count==2){
-result.push("1-3")
-result.push("4-8")
+let name = names[personIndex % names.length];
+
+output += "Sloka: " + start + "-" + end + "  ----  " + name + "\n";
+
+start = end + 1;
+personIndex++;
+
+  }
+
+
+// Phalasruthi 33
+
+let phala=splitRange(33,people);
+
+output+="\n";
+
+for(let i=0;i<people;i++){
+
+output+="Phalasruthi: "+phala[i]+names[i]+"\n";
+
 }
 
-else{
 
-let base=Math.floor(8/count)
-let extra=8%count
+document.getElementById("result").innerText=output;
 
-let current=1
-
-for(let i=0;i<count;i++){
-
-let size=base+(i<extra?1:0)
-
-let s=current
-let e=current+size-1
-
-result.push(s+"-"+e)
-
-current=e+1
 }
-}
+
+</script>
+
+</body>
+                               </html>
